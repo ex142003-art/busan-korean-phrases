@@ -65,3 +65,20 @@ textarea{resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;max-width:90vw;
   background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.4;text-align:center}
 .toast.hidden{display:none}
+/* 整理模式、常用 */
+.head-btns{display:flex;align-items:center;gap:4px}
+.pill-btn{font-size:15px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-family:inherit}
+.pill-btn.on{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.phrase .zh{padding-right:0}
+.phrase.editing .tools{position:static;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini{min-width:40px;height:38px;font-size:17px}
+.mini.wide-mini{font-size:15px;padding:0 12px}
+.mini.star{color:#b8860b}
+.mini.star.on{background:#fff3c4;border-color:#e0b000}
+.phrase.is-hidden{opacity:.45;border-style:dashed}
+.cat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.edit-tip{grid-column:1/-1;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:10px;background:#e8f5e9;color:#1b5e20}
+@media (prefers-color-scheme: dark){.edit-tip{background:#173a1c;color:#c8e6c9}.mini.star.on{background:#4a3c00}}
+.fab.hidden{display:none}
+label.check{flex-direction:row;align-items:center;gap:8px;font-size:16px;color:var(--text)}
+label.check input{width:22px;height:22px}

@@ -19,7 +19,10 @@
 <header class="top">
   <div class="title-row">
     <h1>釜山旅遊韓語按鈕</h1>
-    <button id="settingsBtn" class="icon-btn" aria-label="設定">⚙️</button>
+    <div class="head-btns">
+      <button id="editBtn" class="pill-btn">✏️ 整理</button>
+      <button id="settingsBtn" class="icon-btn" aria-label="設定">⚙️</button>
+    </div>
   </div>
   <div id="voiceChip" class="chip">檢查韓文語音中…</div>
   <input id="search" type="search" placeholder="搜尋中文或韓文…" autocomplete="off">
@@ -39,6 +42,7 @@
       <button id="replayBtn" class="btn primary">🔊 再播一次</button>
       <button id="slowBtn" class="btn">🐢 慢速</button>
     </div>
+    <button id="favBtn" class="btn wide">☆ 加入常用</button>
     <button id="closePlayer" class="btn ghost wide">關閉</button>
   </div>
 </div>
@@ -53,6 +57,7 @@
     <label>放在哪個分類
       <select id="catSelect"></select>
     </label>
+    <label class="check"><input id="addFav" type="checkbox"> 同時放到「常用」頁</label>
     <button id="translateBtn" class="btn primary wide">翻譯成韓文</button>
     <label>韓文（可以自己修改）
       <textarea id="koInput" rows="3" placeholder="按上面的「翻譯成韓文」，或自己貼上韓文"></textarea>
@@ -89,6 +94,15 @@
       </select>
     </label>
     <button id="testVoice" class="btn wide">🔊 測試韓文語音</button>
+    <h3>隱藏的按鈕 <span id="hiddenCount" class="hint"></span></h3>
+    <button id="showAllBtn" class="btn wide">全部顯示回來</button>
+    <h3>怎麼整理按鈕？</h3>
+    <ul class="help">
+      <li>按右上「✏️ 整理」進入整理模式。</li>
+      <li>按 ☆ 把句子加到「★ 常用」頁；在「常用」頁可以用 ↑ ↓ 排順序。</li>
+      <li>按「隱藏」收起用不到的句子；之後在整理模式按「顯示」就能找回來。</li>
+      <li>播放畫面也可以直接按「☆ 加入常用」。</li>
+    </ul>
     <h3>沒有聲音怎麼辦？</h3>
     <ul class="help">
       <li>確認手機沒有開靜音，音量調大。</li>
