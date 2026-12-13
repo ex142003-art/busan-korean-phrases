@@ -156,12 +156,12 @@
 
     if (editMode) {
       const tools = document.createElement('div'); tools.className = 'tools';
-      tools.appendChild(miniBtn(isFav(p) ? '★' : '☆', isFav(p) ? '移出常用' : '加入常用', 'star' + (isFav(p) ? ' on' : ''), () => { toggleFav(p); render(); }));
+      tools.appendChild(miniBtn(isFav(p) ? '★ 已常用' : '☆ 加常用', isFav(p) ? '移出常用' : '加入常用', 'wide-mini star' + (isFav(p) ? ' on' : ''), () => { toggleFav(p); render(); }));
       if (opts.reorder) {
         tools.appendChild(miniBtn('↑', '往上移', '', () => { moveFav(p, -1); render(); }));
         tools.appendChild(miniBtn('↓', '往下移', '', () => { moveFav(p, 1); render(); }));
       } else {
-        tools.appendChild(miniBtn(hidden ? '顯示' : '隱藏', hidden ? '恢復顯示' : '隱藏這個按鈕', 'wide-mini', () => { toggleHidden(p); render(); }));
+        tools.appendChild(miniBtn(hidden ? '👁 顯示' : '🙈 隱藏', hidden ? '恢復顯示' : '隱藏這個按鈕', 'wide-mini' + (hidden ? ' on-hidden' : ''), () => { toggleHidden(p); render(); }));
       }
       if (p.custom) {
         tools.appendChild(miniBtn('✎', '編輯', '', () => openEditor(p)));
@@ -194,11 +194,11 @@
     const all = allPhrases();
     const visible = (p) => editMode || !isHidden(p);
 
-    if (editMode) {
-      list.appendChild(note(currentTab === 'fav'
-        ? '整理模式：按 ☆／★ 加入或移出常用，用 ↑ ↓ 調整順序。整理完按右上「✓ 完成」。'
-        : '整理模式：按 ☆ 加到「常用」頁；按「隱藏」把用不到的收起來（隨時可以按「顯示」找回來）。整理完按右上「✓ 完成」。', 'edit-tip'));
-    }
+    const banner = $('editBanner');
+    banner.classList.toggle('hidden', !editMode);
+    banner.textContent = currentTab === 'fav'
+      ? '✏️ 整理模式中：用 ↑ ↓ 排順序，按「★ 已常用」移出常用。完成後按右上「✓ 完成」。'
+      : '✏️ 整理模式中：按「☆ 加常用」放到常用頁，按「隱藏」收起用不到的。完成後按右上「✓ 完成」。';
 
     if (q) {
       const items = all.filter(p => visible(p) && (p.zh.toLowerCase().includes(q) || p.ko.toLowerCase().includes(q)));
@@ -463,6 +463,9 @@
   }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+    // 有新版時自動重新整理一次，避免新舊檔案混用
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   }
 })();

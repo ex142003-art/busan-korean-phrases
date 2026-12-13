@@ -82,3 +82,11 @@ textarea{resize:vertical}
 .fab.hidden{display:none}
 label.check{flex-direction:row;align-items:center;gap:8px;font-size:16px;color:var(--text)}
 label.check input{width:22px;height:22px}
+
+/* 整理模式更明顯 */
+.edit-banner{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:#2e7d32;color:#fff;font-size:15px;line-height:1.5;font-weight:600}
+.edit-banner.hidden{display:none}
+body.edit-mode .top{background:#e8f5e9}
+body.edit-mode .phrase{border-color:#2e7d32;border-width:2px}
+@media (prefers-color-scheme: dark){body.edit-mode .top{background:#10261a}}
+.mini.on-hidden{background:#e3f2fd;border-color:#1f6feb}

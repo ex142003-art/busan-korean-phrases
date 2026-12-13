@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -24,6 +24,7 @@
       <button id="settingsBtn" class="icon-btn" aria-label="設定">⚙️</button>
     </div>
   </div>
+  <div id="editBanner" class="edit-banner hidden"></div>
   <div id="voiceChip" class="chip">檢查韓文語音中…</div>
   <input id="search" type="search" placeholder="搜尋中文或韓文…" autocomplete="off">
   <nav id="tabs" class="tabs" aria-label="分類"></nav>
@@ -139,7 +140,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="phrases.js"></script>
-<script src="app.js"></script>
+<script src="phrases.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
