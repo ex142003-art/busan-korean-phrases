@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="韓語按鈕">
+<title>釜山旅遊韓語按鈕</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title-row">
+    <h1>釜山旅遊韓語按鈕</h1>
+    <button id="settingsBtn" class="icon-btn" aria-label="設定">⚙️</button>
+  </div>
+  <div id="voiceChip" class="chip">檢查韓文語音中…</div>
+  <input id="search" type="search" placeholder="搜尋中文或韓文…" autocomplete="off">
+  <nav id="tabs" class="tabs" aria-label="分類"></nav>
+</header>
+
+<main id="list" class="grid"></main>
+
+<button id="addBtn" class="fab" aria-label="新增自訂按鈕">＋ 新增</button>
+
+<!-- 播放／給對方看 -->
+<div id="player" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-card player-card">
+    <div id="playerKo" class="player-ko"></div>
+    <div id="playerZh" class="player-zh"></div>
+    <div class="row">
+      <button id="replayBtn" class="btn primary">🔊 再播一次</button>
+      <button id="slowBtn" class="btn">🐢 慢速</button>
+    </div>
+    <button id="closePlayer" class="btn ghost wide">關閉</button>
+  </div>
+</div>
+
+<!-- 新增／編輯自訂按鈕 -->
+<div id="editor" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-card">
+    <h2 id="editorTitle">新增自訂按鈕</h2>
+    <label>中文
+      <input id="zhInput" type="text" placeholder="例如：請問這附近有好吃的豬肉湯飯嗎？" maxlength="120">
+    </label>
+    <label>放在哪個分類
+      <select id="catSelect"></select>
+    </label>
+    <button id="translateBtn" class="btn primary wide">翻譯成韓文</button>
+    <label>韓文（可以自己修改）
+      <textarea id="koInput" rows="3" placeholder="按上面的「翻譯成韓文」，或自己貼上韓文"></textarea>
+    </label>
+    <div id="backCheck" class="back-check hidden"></div>
+    <div class="row">
+      <button id="previewBtn" class="btn">🔊 試聽</button>
+      <button id="recheckBtn" class="btn">🔁 檢查意思</button>
+    </div>
+    <div class="row">
+      <button id="cancelEdit" class="btn ghost">取消</button>
+      <button id="saveBtn" class="btn primary">儲存按鈕</button>
+    </div>
+    <p class="hint">機器翻譯可能不完全準確。「檢查意思」會把韓文翻回中文，讓你確認意思對不對。</p>
+  </div>
+</div>
+
+<!-- 設定與說明 -->
+<div id="settings" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-card">
+    <h2>設定</h2>
+    <label>語音來源
+      <select id="voiceMode">
+        <option value="auto">自動（建議）：有手機內建韓文語音就用，沒有就用線上語音</option>
+        <option value="device">只用手機內建語音</option>
+        <option value="online">只用線上語音（要有網路）</option>
+      </select>
+    </label>
+    <label>語速
+      <select id="rateSelect">
+        <option value="0.9">正常</option>
+        <option value="0.75">稍慢</option>
+        <option value="0.6">很慢</option>
+      </select>
+    </label>
+    <button id="testVoice" class="btn wide">🔊 測試韓文語音</button>
+    <h3>沒有聲音怎麼辦？</h3>
+    <ul class="help">
+      <li>確認手機沒有開靜音，音量調大。</li>
+      <li>iPhone：設定 → 輔助使用 → 朗讀內容 → 聲音 → 韓文，下載一個韓文聲音。</li>
+      <li>Android：設定 → 文字轉語音輸出 → 語音資料，安裝韓文。</li>
+      <li>還是不行的話，把語音來源改成「只用線上語音」。</li>
+    </ul>
+    <h3>加到手機主畫面</h3>
+    <ul class="help">
+      <li>iPhone（Safari）：按下方「分享」→「加入主畫面」。</li>
+      <li>Android（Chrome）：按右上「⋮」→「加到主畫面」。</li>
+      <li>預設按鈕不用網路也能開；新增按鈕時的翻譯需要網路。</li>
+    </ul>
+    <h3>韓國緊急電話</h3>
+    <ul class="help">
+      <li>112：警察　119：救護車、消防</li>
+      <li>1330：韓國觀光翻譯熱線（有中文）</li>
+    </ul>
+    <button id="closeSettings" class="btn primary wide">完成</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="phrases.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
