@@ -366,6 +366,76 @@
       toast('已全部顯示');
     }
   };
+  // ---------- 匯出／匯入 ----------
+  const b64url = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const unb64url = (code) => {
+    let s = code.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  };
+  function exportCode() {
+    return 'BK1.' + b64url(JSON.stringify({ v: 1, custom, hidden: settings.hidden, favs: settings.favs }));
+  }
+  function parseCode(raw) {
+    let code = (raw || '').trim();
+    const m = code.match(/import=([A-Za-z0-9_.-]+)/);
+    if (m) code = m[1];
+    if (!code.startsWith('BK1.')) throw new Error('bad');
+    const data = JSON.parse(unb64url(code.slice(4)));
+    if (!data || data.v !== 1) throw new Error('bad');
+    const okStr = (x) => typeof x === 'string' && x.length < 500;
+    const customIn = (Array.isArray(data.custom) ? data.custom : [])
+      .filter(p => p && okStr(p.id) && okStr(p.zh) && okStr(p.ko))
+      .map(p => ({ id: p.id, zh: p.zh, ko: p.ko, cat: CAT_CHOICES.some(t => t.id === p.cat) ? p.cat : 'custom' }));
+    const keys = (a) => (Array.isArray(a) ? a : []).filter(okStr);
+    return { custom: customIn, hidden: keys(data.hidden), favs: keys(data.favs) };
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
+  }
+  $('exportBtn').onclick = async () => {
+    const code = exportCode();
+    $('ioText').value = code; $('ioText').select();
+    toast(await copyText(code) ? '代碼已複製，貼給對方就可以' : '代碼在下方框框裡，請長按複製');
+  };
+  $('shareLinkBtn').onclick = async () => {
+    const link = location.origin + location.pathname + '#import=' + exportCode();
+    $('ioText').value = link;
+    if (navigator.share) {
+      try { await navigator.share({ title: '釜山旅遊韓語按鈕', text: '打開這個連結就能匯入我的按鈕設定', url: link }); return; } catch {}
+    }
+    toast(await copyText(link) ? '連結已複製，傳給對方打開就好' : '連結在下方框框裡，請長按複製');
+  };
+  function doImport(replace) {
+    let data;
+    try { data = parseCode($('ioText').value); }
+    catch { toast('看不懂這段代碼，請確認有完整貼上'); return; }
+    const msg = replace
+      ? '要用匯入的設定取代這支手機目前的設定嗎？\n（目前的自訂按鈕、常用、隱藏會被清掉）'
+      : '要把匯入的設定合併到這支手機嗎？\n（自訂按鈕 ' + data.custom.length + ' 個、常用 ' + data.favs.length + ' 個、隱藏 ' + data.hidden.length + ' 個）';
+    if (!confirm(msg)) return;
+    if (replace) {
+      custom = data.custom; settings.hidden = data.hidden; settings.favs = data.favs;
+    } else {
+      const ids = new Set(custom.map(p => p.id));
+      custom = custom.concat(data.custom.filter(p => !ids.has(p.id)));
+      settings.hidden = [...new Set(settings.hidden.concat(data.hidden))];
+      settings.favs = settings.favs.concat(data.favs.filter(k => !settings.favs.includes(k)));
+    }
+    saveCustom(); saveSettings();
+    $('settings').classList.add('hidden');
+    currentTab = settings.favs.length ? 'fav' : currentTab; settings.tab = currentTab; saveSettings();
+    render();
+    toast('匯入完成');
+  }
+  $('importMergeBtn').onclick = () => doImport(false);
+  $('importReplaceBtn').onclick = () => doImport(true);
+
   $('closeSettings').onclick = () => $('settings').classList.add('hidden');
 
   // 點背景關閉
@@ -381,6 +451,16 @@
   }
 
   render();
+
+  // 打開分享連結（#import=...）時，帶到匯入畫面
+  if (location.hash.startsWith('#import=')) {
+    const code = location.hash.slice('#import='.length);
+    history.replaceState(null, '', location.pathname + location.search);
+    $('settingsBtn').onclick();
+    $('ioText').value = code;
+    toast('收到別人分享的設定，請選「合併匯入」或「取代匯入」');
+    setTimeout(() => $('ioText').scrollIntoView({ block: 'center' }), 100);
+  }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
