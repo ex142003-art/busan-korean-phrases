@@ -367,45 +367,96 @@
     }
   };
   // ---------- 匯出／匯入 ----------
-  const b64url = (str) => {
-    const bytes = new TextEncoder().encode(str);
-    let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
-  const unb64url = (code) => {
+  // 短代碼：預設句子只存編號，自訂按鈕存文字，再用 LZString 壓縮
+  const PRESET_KEYS = [];
+  for (const c of CATEGORIES) for (const [zh] of PRESET_PHRASES[c.id]) PRESET_KEYS.push('p:' + c.id + ':' + zh);
+  const CAT_IDS = CAT_CHOICES.map(t => t.id);
+
+  function exportCode() {
+    const toTok = (key) => {
+      if (key.startsWith('c:')) { const i = custom.findIndex(p => 'c:' + p.id === key); return i < 0 ? null : '~' + i.toString(36); }
+      const i = PRESET_KEYS.indexOf(key); return i < 0 ? null : i.toString(36);
+    };
+    const toks = (keys) => keys.map(toTok).filter(Boolean).join('.');
+    const data = [2, toks(settings.hidden), toks(settings.favs),
+      custom.map(p => [p.zh, p.ko, Math.max(0, CAT_IDS.indexOf(p.cat || 'custom'))])];
+    if (!data[3].length) data.pop();
+    return 'K' + LZString.compressToEncodedURIComponent(JSON.stringify(data));
+  }
+
+  const b64urlDecode = (code) => {
     let s = code.replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
     const bin = atob(s);
     return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
   };
-  function exportCode() {
-    return 'BK1.' + b64url(JSON.stringify({ v: 1, custom, hidden: settings.hidden, favs: settings.favs }));
-  }
+  const okStr = (x) => typeof x === 'string' && x.length > 0 && x.length < 500;
+
   function parseCode(raw) {
     let code = (raw || '').trim();
-    const m = code.match(/import=([A-Za-z0-9_.-]+)/);
+    const m = code.match(/#(?:i|import)=([A-Za-z0-9_.+$-]+)/);
     if (m) code = m[1];
-    if (!code.startsWith('BK1.')) throw new Error('bad');
-    const data = JSON.parse(unb64url(code.slice(4)));
-    if (!data || data.v !== 1) throw new Error('bad');
-    const okStr = (x) => typeof x === 'string' && x.length < 500;
-    const customIn = (Array.isArray(data.custom) ? data.custom : [])
-      .filter(p => p && okStr(p.id) && okStr(p.zh) && okStr(p.ko))
-      .map(p => ({ id: p.id, zh: p.zh, ko: p.ko, cat: CAT_CHOICES.some(t => t.id === p.cat) ? p.cat : 'custom' }));
-    const keys = (a) => (Array.isArray(a) ? a : []).filter(okStr);
-    return { custom: customIn, hidden: keys(data.hidden), favs: keys(data.favs) };
+    code = code.replace(/\s+/g, '');
+    if (code.startsWith('BK1.')) {
+      // 舊版長代碼
+      const data = JSON.parse(b64urlDecode(code.slice(4)));
+      if (!data || data.v !== 1) throw new Error('bad');
+      const customIn = (Array.isArray(data.custom) ? data.custom : [])
+        .filter(p => p && okStr(p.id) && okStr(p.zh) && okStr(p.ko))
+        .map(p => ({ id: p.id, zh: p.zh, ko: p.ko, cat: CAT_IDS.includes(p.cat) ? p.cat : 'custom' }));
+      const keys = (a) => (Array.isArray(a) ? a : []).filter(okStr);
+      return { custom: customIn, hidden: keys(data.hidden), favs: keys(data.favs) };
+    }
+    if (!code.startsWith('K')) throw new Error('bad');
+    const json = LZString.decompressFromEncodedURIComponent(code.slice(1));
+    const data = JSON.parse(json);
+    if (!Array.isArray(data) || data[0] !== 2) throw new Error('bad');
+    const customIn = (Array.isArray(data[3]) ? data[3] : [])
+      .filter(a => Array.isArray(a) && okStr(a[0]) && okStr(a[1]))
+      .map((a, i) => ({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6), zh: a[0], ko: a[1], cat: CAT_IDS[a[2]] || 'custom' }));
+    const fromToks = (str) => (typeof str === 'string' && str ? str.split('.') : []).map(t => {
+      if (t.startsWith('~')) { const p = customIn[parseInt(t.slice(1), 36)]; return p ? 'c:' + p.id : null; }
+      return PRESET_KEYS[parseInt(t, 36)] || null;
+    }).filter(Boolean);
+    return { custom: customIn, hidden: fromToks(data[1]), favs: fromToks(data[2]) };
   }
+
   async function copyText(t) {
     try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
   }
+  const shareLink = () => location.origin + location.pathname + '#i=' + exportCode();
+
+  function showQR(text) {
+    const box = $('qrBox');
+    try {
+      const qr = qrcode(0, 'L');
+      qr.addData(text);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      box.classList.remove('hidden');
+      $('qrNote').textContent = '請同行的人用手機相機掃這個 QR code，打開後就會進到匯入畫面。';
+    } catch {
+      box.classList.add('hidden');
+      $('qrNote').textContent = '設定太多，QR code 放不下，請改用「分享連結」。';
+    }
+  }
+
   $('exportBtn').onclick = async () => {
     const code = exportCode();
     $('ioText').value = code; $('ioText').select();
+    $('codeLen').textContent = '代碼長度：' + code.length + ' 個字元';
     toast(await copyText(code) ? '代碼已複製，貼給對方就可以' : '代碼在下方框框裡，請長按複製');
   };
-  $('shareLinkBtn').onclick = async () => {
-    const link = location.origin + location.pathname + '#import=' + exportCode();
+  $('qrBtn').onclick = () => {
+    const link = shareLink();
     $('ioText').value = link;
+    $('codeLen').textContent = '';
+    showQR(link);
+  };
+  $('shareLinkBtn').onclick = async () => {
+    const link = shareLink();
+    $('ioText').value = link;
+    $('codeLen').textContent = '';
     if (navigator.share) {
       try { await navigator.share({ title: '釜山旅遊韓語按鈕', text: '打開這個連結就能匯入我的按鈕設定', url: link }); return; } catch {}
     }
@@ -422,13 +473,19 @@
     if (replace) {
       custom = data.custom; settings.hidden = data.hidden; settings.favs = data.favs;
     } else {
-      const ids = new Set(custom.map(p => p.id));
-      custom = custom.concat(data.custom.filter(p => !ids.has(p.id)));
-      settings.hidden = [...new Set(settings.hidden.concat(data.hidden))];
-      settings.favs = settings.favs.concat(data.favs.filter(k => !settings.favs.includes(k)));
+      // 同樣中文＋韓文的自訂按鈕不重複新增
+      const remap = new Map();
+      for (const p of data.custom) {
+        const same = custom.find(x => x.id === p.id || (x.zh === p.zh && x.ko === p.ko));
+        if (same) remap.set('c:' + p.id, 'c:' + same.id); else custom.push(p);
+      }
+      const fix = (k) => remap.get(k) || k;
+      settings.hidden = [...new Set(settings.hidden.concat(data.hidden.map(fix)))];
+      for (const k of data.favs.map(fix)) if (!settings.favs.includes(k)) settings.favs.push(k);
     }
     saveCustom(); saveSettings();
     $('settings').classList.add('hidden');
+    $('qrBox').classList.add('hidden'); $('qrNote').textContent = '';
     currentTab = settings.favs.length ? 'fav' : currentTab; settings.tab = currentTab; saveSettings();
     render();
     toast('匯入完成');
@@ -453,8 +510,9 @@
   render();
 
   // 打開分享連結（#import=...）時，帶到匯入畫面
-  if (location.hash.startsWith('#import=')) {
-    const code = location.hash.slice('#import='.length);
+  const hm = location.hash.match(/^#(?:i|import)=(.+)$/);
+  if (hm) {
+    const code = hm[1];
     history.replaceState(null, '', location.pathname + location.search);
     $('settingsBtn').onclick();
     $('ioText').value = code;

@@ -90,3 +90,8 @@ body.edit-mode .top{background:#e8f5e9}
 body.edit-mode .phrase{border-color:#2e7d32;border-width:2px}
 @media (prefers-color-scheme: dark){body.edit-mode .top{background:#10261a}}
 .mini.on-hidden{background:#e3f2fd;border-color:#1f6feb}
+
+.qr-box{background:#fff;border-radius:12px;padding:10px;width:min(280px,80vw);align-self:center}
+.qr-box svg{width:100%;height:auto;display:block}
+.qr-box.hidden{display:none}
+.row .btn{padding:13px 8px}

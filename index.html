@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -98,11 +98,15 @@
     <h3>隱藏的按鈕 <span id="hiddenCount" class="hint"></span></h3>
     <button id="showAllBtn" class="btn wide">全部顯示回來</button>
     <h3>匯出／匯入設定</h3>
-    <p class="hint">把你的自訂按鈕、常用頁和隱藏設定，分享給同行的人用。</p>
+    <p class="hint">把你的自訂按鈕、常用頁和隱藏設定，分享給同行的人用。當面用 QR code，遠端用 LINE 傳分享連結。</p>
     <div class="row">
-      <button id="exportBtn" class="btn">📤 匯出</button>
+      <button id="qrBtn" class="btn">📱 QR code</button>
       <button id="shareLinkBtn" class="btn">🔗 分享連結</button>
+      <button id="exportBtn" class="btn">📤 代碼</button>
     </div>
+    <div id="qrBox" class="qr-box hidden"></div>
+    <p id="qrNote" class="hint"></p>
+    <p id="codeLen" class="hint"></p>
     <textarea id="ioText" rows="3" placeholder="匯出的代碼會出現在這裡；或把別人給你的代碼貼在這裡"></textarea>
     <div class="row">
       <button id="importMergeBtn" class="btn">合併匯入</button>
@@ -140,7 +144,9 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="phrases.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="vendor/lz-string.min.js?v=5"></script>
+<script src="vendor/qrcode.js?v=5"></script>
+<script src="phrases.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
