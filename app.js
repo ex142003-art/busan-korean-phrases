@@ -369,7 +369,10 @@
   // ---------- 匯出／匯入 ----------
   // 短代碼：預設句子只存編號，自訂按鈕存文字，再用 LZString 壓縮
   const PRESET_KEYS = [];
-  for (const c of CATEGORIES) for (const [zh] of PRESET_PHRASES[c.id]) PRESET_KEYS.push('p:' + c.id + ':' + zh);
+  // 先放原本的句子，再依版本放新增的句子，舊的代碼編號才不會跑掉
+  const presetVer = (row) => row[2] || 0;
+  const presetVers = [...new Set(CATEGORIES.flatMap(c => PRESET_PHRASES[c.id].map(presetVer)))].sort((a, b) => a - b);
+  for (const v of presetVers) for (const c of CATEGORIES) for (const row of PRESET_PHRASES[c.id]) if (presetVer(row) === v) PRESET_KEYS.push('p:' + c.id + ':' + row[0]);
   const CAT_IDS = CAT_CHOICES.map(t => t.id);
 
   function exportCode() {
