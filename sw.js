@@ -1,5 +1,5 @@
-const CACHE = 'busan-ko-v6';
-const FILES = ['./', 'index.html', 'style.css?v=6', 'app.js?v=6', 'phrases.js?v=6', 'vendor/lz-string.min.js?v=6', 'vendor/qrcode.js?v=6', 'manifest.webmanifest',
+const CACHE = 'busan-ko-v7';
+const FILES = ['./', 'index.html', 'style.css?v=7', 'app.js?v=7', 'phrases.js?v=7', 'vendor/lz-string.min.js?v=7', 'vendor/qrcode.js?v=7', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));

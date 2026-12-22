@@ -11,6 +11,13 @@
   let settings = Object.assign({ voiceMode: 'auto', rate: 0.9, tab: 'fav', hidden: [], favs: [] }, loadJSON(SETTINGS_KEY, {}));
   if (!Array.isArray(settings.hidden)) settings.hidden = [];
   if (!Array.isArray(settings.favs)) settings.favs = [];
+  // 預設句子改過中文時，把舊代號換成新代號
+  const RENAMED = (typeof PRESET_RENAMED === 'object' && PRESET_RENAMED) || {};
+  const renameKeys = (keys) => [...new Set(keys.map(k => RENAMED[k] || k))];
+  if ([...settings.hidden, ...settings.favs].some(k => RENAMED[k])) {
+    settings.hidden = renameKeys(settings.hidden); settings.favs = renameKeys(settings.favs);
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
   const saveCustom = () => localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom));
   const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
@@ -407,7 +414,7 @@
       const customIn = (Array.isArray(data.custom) ? data.custom : [])
         .filter(p => p && okStr(p.id) && okStr(p.zh) && okStr(p.ko))
         .map(p => ({ id: p.id, zh: p.zh, ko: p.ko, cat: CAT_IDS.includes(p.cat) ? p.cat : 'custom' }));
-      const keys = (a) => (Array.isArray(a) ? a : []).filter(okStr);
+      const keys = (a) => renameKeys((Array.isArray(a) ? a : []).filter(okStr));
       return { custom: customIn, hidden: keys(data.hidden), favs: keys(data.favs) };
     }
     if (!code.startsWith('K')) throw new Error('bad');
